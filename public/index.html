@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Pinturas Famosas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .tab-button.active {
+            background: #764ba2;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .card-subtitle {
+            color: #667eea;
+            font-size: 1em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .card-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #555;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.5em;
+            padding: 50px;
+        }
+
+        .error {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            background: #f5f5f5;
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+        }
+
+        .detail-section {
+            margin-bottom: 25px;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 Catálogo de Pinturas Famosas</h1>
+            <p class="subtitle">Explora obras maestras del arte mundial</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('pinturas')">Pinturas</button>
+            <button class="tab-button" onclick="showTab('artistas')">Artistas</button>
+            <button class="tab-button" onclick="showTab('museos')">Museos</button>
+        </div>
+
+        <div id="pinturas" class="tab-content active">
+            <div class="loading">Cargando pinturas...</div>
+        </div>
+
+        <div id="artistas" class="tab-content">
+            <div class="loading">Cargando artistas...</div>
+        </div>
+
+        <div id="museos" class="tab-content">
+            <div class="loading">Cargando museos...</div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let pinturas = [];
+        let artistas = [];
+        let museos = [];
+
+        // Cargar datos al iniciar
+        async function loadData() {
+            try {
+                const [pinturasRes, artistasRes, museosRes] = await Promise.all([
+                    fetch(`${API_URL}/pinturas`),
+                    fetch(`${API_URL}/artistas`),
+                    fetch(`${API_URL}/museos`)
+                ]);
+
+                const pinturasData = await pinturasRes.json();
+                const artistasData = await artistasRes.json();
+                const museosData = await museosRes.json();
+
+                pinturas = pinturasData.data;
+                artistas = artistasData.data;
+                museos = museosData.data;
+
+                renderPinturas();
+                renderArtistas();
+                renderMuseos();
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.innerHTML = '<div class="error">Error al cargar los datos. Verifica que el servidor esté corriendo.</div>';
+                });
+            }
+        }
+
+        function renderPinturas() {
+            const container = document.getElementById('pinturas');
+            container.innerHTML = `
+                <div class="grid">
+                    ${pinturas.map(pintura => `
+                        <div class="card" onclick="showPinturaDetail('${pintura._id}')">
+                            <img src="${pintura.imagenUrl}" alt="${pintura.titulo}" class="card-image" onerror="this.src='https://via.placeholder.com/350x250?text=Imagen+no+disponible'">
+                            <div class="card-content">
+                                <div class="card-title">${pintura.titulo}</div>
+                                <div class="card-subtitle">${pintura.artistaId?.nombreCompleto || 'Artista desconocido'}</div>
+                                <div class="card-text">${pintura.anio}</div>
+                                <span class="badge">${pintura.tecnica}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderArtistas() {
+            const container = document.getElementById('artistas');
+            container.innerHTML = `
+                <div class="grid">
+                    ${artistas.map(artista => `
+                        <div class="card" onclick="showArtistaDetail('${artista._id}')">
+                            <img src="${artista.imagenUrl}" alt="${artista.nombreCompleto}" class="card-image" onerror="this.src='https://via.placeholder.com/350x250?text=Imagen+no+disponible'">
+                            <div class="card-content">
+                                <div class="card-title">${artista.nombreCompleto}</div>
+                                <div class="card-subtitle">${artista.movimiento}</div>
+                                <div class="card-text">${artista.nacionalidad}</div>
+                                <span class="badge">${new Date(artista.fechaNacimiento).getFullYear()} - ${artista.fechaMuerte ? new Date(artista.fechaMuerte).getFullYear() : 'Presente'}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderMuseos() {
+            const container = document.getElementById('museos');
+            container.innerHTML = `
+                <div class="grid">
+                    ${museos.map(museo => `
+                        <div class="card" onclick="showMuseoDetail('${museo._id}')">
+                            <img src="${museo.imagenUrl}" alt="${museo.nombre}" class="card-image" onerror="this.src='https://via.placeholder.com/350x250?text=Imagen+no+disponible'">
+                            <div class="card-content">
+                                <div class="card-title">${museo.nombre}</div>
+                                <div class="card-subtitle">${museo.ciudad}, ${museo.pais}</div>
+                                <div class="card-text">${museo.tipo}</div>
+                                <span class="badge">Fundado en ${museo.fundacion}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function showPinturaDetail(id) {
+            try {
+                const response = await fetch(`${API_URL}/pinturas/${id}`);
+                const result = await response.json();
+                const pintura = result.data;
+
+                document.getElementById('modal-body').innerHTML = `
+                    <img src="${pintura.imagenUrl}" alt="${pintura.titulo}" class="modal-image">
+                    <div class="modal-body">
+                        <h2 style="color: #667eea; margin-bottom: 20px;">${pintura.titulo}</h2>
+                        
+                        <div class="detail-section">
+                            <div class="detail-label">Artista</div>
+                            <div class="detail-value">${pintura.artistaId?.nombreCompleto || 'Desconocido'}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Museo</div>
+                            <div class="detail-value">${pintura.museoId?.nombre || 'Desconocido'} - ${pintura.museoId?.ciudad || ''}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Año</div>
+                            <div class="detail-value">${pintura.anio}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Técnica</div>
+                            <div class="detail-value">${pintura.tecnica}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Dimensiones</div>
+                            <div class="detail-value">${pintura.dimensiones}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Descripción</div>
+                            <div class="detail-value">${pintura.descripcion}</div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('modal').classList.add('active');
+            } catch (error) {
+                console.error('Error cargando detalle:', error);
+            }
+        }
+
+        async function showArtistaDetail(id) {
+            try {
+                const response = await fetch(`${API_URL}/artistas/${id}`);
+                const result = await response.json();
+                const artista = result.data;
+
+                document.getElementById('modal-body').innerHTML = `
+                    <img src="${artista.imagenUrl}" alt="${artista.nombreCompleto}" class="modal-image">
+                    <div class="modal-body">
+                        <h2 style="color: #667eea; margin-bottom: 20px;">${artista.nombreCompleto}</h2>
+                        
+                        <div class="detail-section">
+                            <div class="detail-label">Movimiento</div>
+                            <div class="detail-value">${artista.movimiento}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Nacionalidad</div>
+                            <div class="detail-value">${artista.nacionalidad}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Vida</div>
+                            <div class="detail-value">${new Date(artista.fechaNacimiento).toLocaleDateString('es-ES')} - ${artista.fechaMuerte ? new Date(artista.fechaMuerte).toLocaleDateString('es-ES') : 'Presente'}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Biografía</div>
+                            <div class="detail-value">${artista.biografia}</div>
+                        </div>
+
+                        ${artista.pinturas && artista.pinturas.length > 0 ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Obras en el catálogo</div>
+                                <div class="detail-value">
+                                    ${artista.pinturas.map(p => `<span class="badge">${p.titulo}</span>`).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                document.getElementById('modal').classList.add('active');
+            } catch (error) {
+                console.error('Error cargando detalle:', error);
+            }
+        }
+
+        async function showMuseoDetail(id) {
+            try {
+                const response = await fetch(`${API_URL}/museos/${id}`);
+                const result = await response.json();
+                const museo = result.data;
+
+                document.getElementById('modal-body').innerHTML = `
+                    <img src="${museo.imagenUrl}" alt="${museo.nombre}" class="modal-image">
+                    <div class="modal-body">
+                        <h2 style="color: #667eea; margin-bottom: 20px;">${museo.nombre}</h2>
+                        
+                        <div class="detail-section">
+                            <div class="detail-label">Ubicación</div>
+                            <div class="detail-value">${museo.ciudad}, ${museo.pais}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Tipo</div>
+                            <div class="detail-value">${museo.tipo}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="detail-label">Fundación</div>
+                            <div class="detail-value">${museo.fundacion}</div>
+                        </div>
+
+                        ${museo.visitantesAnuales ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Visitantes Anuales</div>
+                                <div class="detail-value">${museo.visitantesAnuales.toLocaleString('es-ES')}</div>
+                            </div>
+                        ` : ''}
+
+                        <div class="detail-section">
+                            <div class="detail-label">Descripción</div>
+                            <div class="detail-value">${museo.descripcion}</div>
+                        </div>
+
+                        ${museo.pinturas && museo.pinturas.length > 0 ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Obras en la colección</div>
+                                <div class="detail-value">
+                                    ${museo.pinturas.map(p => `<span class="badge">${p.titulo}</span>`).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                document.getElementById('modal').classList.add('active');
+            } catch (error) {
+                console.error('Error cargando detalle:', error);
+            }
+        }
+
+        function showTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Mostrar el tab seleccionado
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Cargar datos al iniciar
+        loadData();
+    </script>
+</body>
+</html>
